@@ -24,7 +24,30 @@
    return {code:confirmed?'available':'check',label:confirmed?'Available (confirmed by you)':q.unlock.earliestVerified?'Story gate met · check other requirements':'Guide checkpoint reached · check requirements',candidate:true};
   }
   function fresh(item,items,state){const a=assess(item,items,state);return a.candidate&&state.reviewed?.[item.id]!==a.code;}
-  return {match,assess,fresh,find,data};
+  function deadline(item,items,state={}){
+   const q=match(item),a=assess(item,items,state);
+   if(item.done||['alternative','missed'].includes(a.code))return null;
+   if(!q)return item.timed?{key:'unknown',label:'Deadline unverified',uncertain:true}:null;
+   if(q.expiry.status==='no-expiry-listed')return null;
+   const e=q.expiry;
+   if(e.milestone||e.completedQuest)return {key:e.completedQuest?'quest:'+e.completedQuest:e.milestone,label:a.code==='expiry'?'Reported cutoff reached · verify':'Review before this cutoff',uncertain:e.status==='source-discrepancy',condition:e.condition};
+   return item.timed||e.condition?{key:'unknown',label:'Deadline unverified',uncertain:true}:null;
+  }
+  function prerequisites(item,items,state={},path=[]){
+   const q=match(item);if(!q)return [];
+   return [...q.unlock.completedQuests.map(id=>({id,requires:'complete'})),...q.unlock.acceptedQuests.map(id=>({id,requires:'accept'}))].map(edge=>{
+    const target=find(edge.id,items),source=data.quests.find(z=>z.id===edge.id),cycle=path.includes(edge.id);
+    const satisfied=!!target&&(target.done||edge.requires==='accept'&&!!state.accepted?.[target.id]);
+    return {...edge,target,source,cycle,satisfied,children:cycle||path.length>=10||!target?[]:prerequisites(target,items,state,[...path,q.id])};
+   });
+  }
+  function questions(items,state={},mode='story',query=''){
+   const ids=new Map();
+   for(const item of items){if(item.done||['alternative','missed'].includes(assess(item,items,state).code))continue;const q=match(item);if(!q)continue;const id=mode==='story'?q.unlock.milestone:q.expiry.milestone;if(id&&!state.reached?.[id])ids.set(id,(ids.get(id)||0)+1)}
+   return data.milestones.filter(m=>ids.has(m.id)&&(!query||m.label.toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>Number(!!state.answers?.[a.id])-Number(!!state.answers?.[b.id])).slice(0,3).map(m=>({...m,count:ids.get(m.id)}));
+  }
+
+  return {match,assess,fresh,find,deadline,prerequisites,questions,data};
  }
  root.QuestAvailability={create,normalize};
  if(typeof module!=='undefined')module.exports=root.QuestAvailability;

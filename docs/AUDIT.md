@@ -43,3 +43,11 @@ Completing a verified exclusive partner derives an alternative status without re
 ## Validation
 
 Run `npm ci && npm test`. Tests cover all 480 source identities, all 25 symmetric exclusive pairs, backtracking, unknown timing, prerequisites, expiry warnings, cross-area new views, review acknowledgement, v1 storage compatibility, unknown fields, title/checkbox separation and persistent undo. Automated DOM tests use a synthetic v1 save; they do not access or change the user's actual browser storage. Offline assets include the audit sidecar and availability engine. Real iPhone rendering is not covered by the automated checks.
+
+## Version 5.1 usability update
+
+Quick progress setup asks up to three relevant checkpoint questions per check-in. Answers are Yes, Not yet, Unsure, or left unanswered. Only Yes confirms an event. Story unlock checkpoints and cutoffs/optional events are reviewed separately; no answer implies an earlier or optional event. Descriptions stay behind a story-details disclosure. The advanced checklist remains available for corrections and full review.
+
+**Before moving on** reviews unfinished quests by a cutoff you select. Cutoffs are numbered until you reveal the condition. It bypasses the ordinary availability filter so a pending prerequisite cannot hide a deadline. Unverified deadlines and source disagreements remain labeled. Completed quests, manual exclusions and completed alternatives are omitted. Choosing a cutoff is a local view choice, not a claim that the event has happened.
+
+**Prerequisite chain** shows only individually linked acceptance and completion requirements from the existing audit. It distinguishes met requirements, unfinished requirements, and references missing from an imported checklist. Cycles are guarded. Tapping a quest opens its original entry regardless of filters; Back restores the prior category, area, search, availability filter, completion filter and scroll position. Branching routes and unlinked conditions remain explicitly unresolved in the evidence/original requirements. No new quest timing facts were inferred or added by this UI update.
