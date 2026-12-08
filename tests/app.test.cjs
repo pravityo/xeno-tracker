@@ -8,7 +8,8 @@ test('milestones populate, changes persist, new view crosses areas, review clear
 test('quick progress answers persist only confirmed events without changing checklist progress',()=>{
  const original=saved(),dom=boot(original),w=dom.window,d=w.document;
  let answers=[...d.querySelectorAll('#quickQuestions select')];assert.ok(answers.length>0&&answers.length<=3);
- const first=answers[0].dataset.milestone;answers[0].value='reached';if(answers[1])answers[1].value='not-yet';
+ const first=answers[0].dataset.milestone;
+ const panel=answers[0].closest('details');assert.ok(panel);assert.equal(panel.open,false);assert.ok(panel.querySelector('p').textContent.length>0);panel.querySelector('summary').click();assert.equal(panel.open,true);answers[0].value='reached';if(answers[1]){answers[1].closest('details').open=true;answers[1].value='not-yet';}
  d.getElementById('applyQuick').click();let after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));
  assert.deepEqual(after.items,original.items);assert.deepEqual(after.customTop,original.customTop);
  assert.deepEqual(Object.keys(after.auditState.reached),[first]);assert.equal(after.auditState.reached[first],true);
@@ -34,5 +35,5 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.2'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.3'));
 });
