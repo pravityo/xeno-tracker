@@ -5,16 +5,22 @@ const saved=()=>({items:data.quests.slice(0,12).map((q,i)=>({id:q.id,area:q.area
 test('v1 load/save preserves IDs, progress, unknown fields, history and key',()=>{let original=saved(),dom=boot(original),w=dom.window;w.document.getElementById('chapter').value='9';w.document.getElementById('chapter').dispatchEvent(new w.Event('change'));let after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));assert.deepEqual(after.items,original.items);assert.deepEqual(after.customTop,original.customTop);assert.deepEqual(after.history,original.history);assert.equal(after.scroll,20);assert.equal(w.localStorage.length,1);dom.window.close()});
 test('title expansion does not complete; checkbox completion and persistent undo work',()=>{let dom=boot(saved()),w=dom.window,d=w.document;const before=JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length;d.querySelector('article summary').click();assert.equal(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length,before);let c=d.querySelector('article .checkzone input');c.checked=true;c.dispatchEvent(new w.Event('change'));assert.equal(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length,before+1);d.getElementById('historyUndo').click();assert.equal(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length,before);dom.window.close()});
 test('milestones populate, changes persist, new view crosses areas, review clears candidates',()=>{let source=saved();source.items=data.quests.filter(q=>q.unlock.milestone&&!q.unlock.completedQuests.length&&!q.unlock.acceptedQuests.length).map(q=>({...q,done:false,details:[]}));let dom=boot(source),w=dom.window,d=w.document;assert.ok(d.querySelectorAll('#milestoneList input').length>20);for(const c of d.querySelectorAll('#milestoneList input')){c.checked=true;c.dispatchEvent(new w.Event('change'))}let tab=[...d.querySelectorAll('#category button')].find(x=>x.textContent==='Newly available');tab.click();assert.ok(d.querySelectorAll('article').length>0);assert.ok(new Set([...d.querySelectorAll('article .meta')].map(x=>x.textContent.split(' · ')[0])).size>1);d.getElementById('reviewUnlocks').click();assert.equal(d.querySelectorAll('article').length,0);dom.window.close()});
-test('quick progress answers persist only confirmed events without changing checklist progress',()=>{
+test('one event editor preserves progress and allows confirmations to be corrected',()=>{
  const original=saved(),dom=boot(original),w=dom.window,d=w.document;
- let answers=[...d.querySelectorAll('#quickQuestions select')];assert.ok(answers.length>0&&answers.length<=3);
- const first=answers[0].dataset.milestone;
- const panel=answers[0].closest('details');assert.ok(panel);assert.equal(panel.open,false);assert.ok(panel.querySelector('p').textContent.length>0);panel.querySelector('summary').click();assert.equal(panel.open,true);answers[0].value='reached';if(answers[1]){answers[1].closest('details').open=true;answers[1].value='not-yet';}
- d.getElementById('applyQuick').click();let after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));
- assert.deepEqual(after.items,original.items);assert.deepEqual(after.customTop,original.customTop);
- assert.deepEqual(Object.keys(after.auditState.reached),[first]);assert.equal(after.auditState.reached[first],true);
- assert.equal(d.querySelector('#quickQuestions select')?.dataset.milestone===first,false);
- assert.equal(d.getElementById('milestoneList').closest('details').open,false);dom.window.close();
+ assert.equal(d.getElementById('quickQuestions'),null);assert.equal(d.getElementById('applyQuick'),null);
+ const checkbox=d.querySelector('#milestoneList input'),panel=checkbox.closest('details');assert.equal(panel.open,false);panel.querySelector('summary').click();assert.equal(panel.open,true);
+ checkbox.checked=true;checkbox.dispatchEvent(new w.Event('change'));
+ let after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));assert.deepEqual(after.items,original.items);assert.deepEqual(after.customTop,original.customTop);
+ const confirmed=Object.keys(after.auditState.reached);assert.equal(confirmed.length,1);assert.equal(after.auditState.reached[confirmed[0]],true);
+ checkbox.checked=false;checkbox.dispatchEvent(new w.Event('change'));after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));assert.equal(after.auditState.reached[confirmed[0]],false);assert.deepEqual(after.items,original.items);dom.window.close();
+});
+test('quest giver is visible in the summary and practical fields precede tracking tools',()=>{
+ const source=saved(),x=source.items[4];x.details=[['Objectives','Collect the items.'],['Requirements','Meet the requirements.'],['Quest Giver','Kantz'],['Time and Location','Military District, daytime'],['Custom note','Keep this field']];
+ const dom=boot(source),w=dom.window,d=w.document,card=[...d.querySelectorAll('article')].find(el=>el.dataset.item===x.id);
+ assert.equal(card.querySelector('details').open,false);assert.equal(card.querySelector('summary .quest-giver').textContent,'From Kantz');assert.ok(!card.querySelector('summary').textContent.includes('Story checkpoint not confirmed'));
+ card.querySelector('summary').click();const body=card.querySelector('.detailbody'),headings=[...body.children].filter(el=>el.classList.contains('field')).map(el=>el.querySelector('h4').textContent);
+ assert.deepEqual(headings,['Quest Giver','Time and Location','Requirements','Objectives','Custom note']);assert.ok(body.firstElementChild.classList.contains('field'));assert.equal(body.querySelector('.more-actions').open,false);
+ assert.deepEqual(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items,source.items);dom.window.close();
 });
 test('before moving on bypasses stage filters and keeps uncertain deadlines visible',()=>{
  const source=saved();source.items=data.quests.filter(q=>q.expiry.milestone).slice(0,5).map(q=>({...q,done:false,details:[],timed:true}));source.items.push({id:'unknown',area:'Custom',name:'Unknown timed quest',done:false,timed:true,details:[]});source.availability='known';
@@ -35,5 +41,5 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.3'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.4'));
 });

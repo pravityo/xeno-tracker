@@ -53,3 +53,11 @@ Quick progress setup asks up to three relevant checkpoint questions per check-in
 **Prerequisite chain** shows only individually linked acceptance and completion requirements from the existing audit. It distinguishes met requirements, unfinished requirements, and references missing from an imported checklist. Cycles are guarded. Tapping a quest opens its original entry regardless of filters; Back restores the prior category, area, search, availability filter, completion filter and scroll position. Branching routes and unlinked conditions remain explicitly unresolved in the evidence/original requirements. No new quest timing facts were inferred or added by this UI update.
 
 Version 5.3 keeps each quick-checkpoint description and its answer control inside the same disclosure, so answering always has the event description in view.
+
+## Version 5.4 simplification
+
+The three-question editor is replaced by one searchable **Update story progress** list. Existing checkpoint confirmations and saved answers are retained. The removed question interface no longer competes with an advanced editor.
+
+Quest givers are read from imported fields and shown in the closed quest summary. Expanded cards put original giver, time/location, requirements and objectives before tracking actions, prerequisite links and source evidence. Unknown original fields remain present. Sorting is display-only; imported item details are never rewritten. Routine setup status is removed from summaries while expiry, conflict, alternative and user-confirmed availability notices remain.
+
+Chapter and availability controls move into More filters; active optional filters are labeled. Manual missed/exclusion controls are under More actions. Immediate prerequisites are displayed with plain status labels; deeper chains open separately. No quest timing or completion data changes in this release.
