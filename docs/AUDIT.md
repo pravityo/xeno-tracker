@@ -1,0 +1,45 @@
+# Quest audit — 8 December 2026
+
+The original [completionist checklist](https://docs.google.com/spreadsheets/d/1krzh2ZERHbWEJMrW2QUAHh0Nwdi-Q1fc9u4KyO3NveM/edit) was read without editing it. All 480 quest rows are represented in `data/quest-audit.json`. `data/original-quests.json` preserves original metadata and spelling, including apparent typos; personal completion flags are omitted from the published snapshot. The existing imported checklist remains the source of progress, original comments and details. The audit is a separate sidecar joined by area and quest name, with source row IDs retained only for provenance and source-to-source relationships.
+
+## Coverage and limits
+
+| Evidence | Rows |
+| --- | ---: |
+| Original quest rows reviewed | 480 |
+| Matching individual Xeno Series Wiki pages | 477 |
+| Explicit story-point prerequisite on individual wiki page | 124 |
+| Supplementary guide review checkpoint (not earliest unlock) | 314 |
+| Unlock checkpoint unresolved | 42 |
+| Sourced expiry condition | 129 |
+| Mutually exclusive pairs | 25 |
+| Rows matched to RPG Site sections | 428 |
+
+These are coverage counts, **not 480 fully verified earliest-unlock dates**. Most individual wiki pages omit a story point, and some explicitly identify themselves as data stubs. A guide checkpoint indicates a useful time to revisit a quest, not necessarily when it first becomes acceptable. Missing expiry means **unknown**, not permanent availability. Story quests are included in the 480 rows; many unresolved checkpoints belong to those quests.
+
+Xenoblade Wiki direct page requests were blocked. Its search-indexed Timed Quest and Mutually Exclusive Quest tables were inspected for relationships, exceptions and specific expiry cutoffs. Individual prerequisite fields were additionally read from Xeno Series Wiki. The app does not claim that all 480 quests were individually corroborated by both requested sources. Each row records the sources actually matched; absent fields remain unknown.
+
+## Sources
+
+- [RPG Site quest guide](https://www.rpgsite.net/feature/9776-xenoblade-chronicles-definitive-edition-quest-guide-where-to-find-all-quests-and-which-choices-to-make): ordered quest sections, choices, backtracking and cutoff warnings. Several sections explicitly group quests later for convenient completion. Sections are retained as context and never converted to exact unlock milestones.
+- [Xenoblade Wiki: Timed Quest](https://xenoblade.fandom.com/wiki/Timed_Quest): named expiry conditions and exceptions, read through indexed results.
+- [Xenoblade Wiki: Mutually Exclusive Quest](https://xenoblade.fandom.com/wiki/Mutually_Exclusive_Quest): all 25 pairs, including cross-area pairs and same-title variants distinguished by giver.
+- [Xenoblade Wiki: Colony 9](https://xenoblade.fandom.com/wiki/Colony_9_Quests), [Tephra Cave](https://xenoblade.fandom.com/wiki/Tephra_Cave_Quests), [Alcamoth](https://xenoblade.fandom.com/wiki/Alcamoth_Quests), and [Fallen Arm](https://xenoblade.fandom.com/wiki/Fallen_Arm_Quests): indexed availability tables used to cross-check examples and guide limitations.
+- [Xeno Series Wiki quest index](https://www.xenoserieswiki.org/wiki/Quest_(XC1)): individual quest links and structured prerequisites. Each matched quest links directly to its own source page. Descriptive source metadata is attributed to Xeno Series Wiki contributors under its [CC BY-SA terms](https://www.xenoserieswiki.org/wiki/Xeno_Series_Wiki:Copyrights), and Xenoblade Wiki contributors under [CC BY-SA](https://www.fandom.com/licensing). The audit transforms and combines those factual fields; source text is not a new original guide.
+- [Shaun Inman's quest trigger checklist](https://shauninman.com/utils/xenoblade/): supplementary per-quest review checkpoints, explicitly labeled as guide checkpoints.
+
+## Behavior
+
+Chapter is now a saved bookmark only. No availability decision uses region order, quest location or guessed chapter numbers. Confirm independent story checkpoints in **Story checkpoints & backtracking**; descriptions are behind an explicit story-details disclosure. Check each applicable event independently. Confirming one event does not silently assume optional events, equivalent-looking descriptions or expiry conditions occurred.
+
+A reached checkpoint creates a **check requirements** candidate. Tracked completed/accepted quest prerequisites can still block it. Affinity, NPC links, route choices, inventory, party leader and other conditions need in-game confirmation. The app labels an objective **Available (confirmed by you)** only after that confirmation. A guide checkpoint never becomes a claim of earliest acceptance.
+
+**Newly available** spans all areas and shows newly eligible review candidates until **Mark current unlocks reviewed** is pressed. It includes changes caused by tracked prerequisites and manual confirmation. It is not an automatic game-state detector. Unknown timing stays in the main quest list. Search and original imported details may contain spoilers; the compact audit labels contain no story event names.
+
+Completing a verified exclusive partner derives an alternative status without rewriting the other item's saved status. Undo or restoring the partner reverses that result. Contradictory existing completions remain stored and are labeled for review. Reported expiry checkpoints add warnings; they never automatically mark progress missed or delete objectives. Source discrepancies remain explicit and use conservative warnings rather than inventing a single definitive cutoff.
+
+`xeno-tracker-v1` is unchanged. Saves and exports retain unknown top-level properties and item fields. Existing IDs, completion flags, history, pins and exclusions are retained. An explicit replacement spreadsheet import still replaces checklist progress as before, after its existing confirmation.
+
+## Validation
+
+Run `npm ci && npm test`. Tests cover all 480 source identities, all 25 symmetric exclusive pairs, backtracking, unknown timing, prerequisites, expiry warnings, cross-area new views, review acknowledgement, v1 storage compatibility, unknown fields, title/checkbox separation and persistent undo. Automated DOM tests use a synthetic v1 save; they do not access or change the user's actual browser storage. Offline assets include the audit sidecar and availability engine. Real iPhone rendering is not covered by the automated checks.
