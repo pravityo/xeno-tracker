@@ -1,6 +1,6 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const {JSDOM}=require('jsdom');
 const data=require('../data/quest-audit.json');
-function boot(saved){let html=fs.readFileSync('index.html','utf8').replace(/<script src="[^"]+"><\/script>/g,'');let inline=html.match(/<script>([\s\S]*?)<\/script>/)[1];html=html.replace(/<script>[\s\S]*?<\/script>/,'');const dom=new JSDOM(html,{url:'https://test.example/xeno-tracker/',runScripts:'outside-only',pretendToBeVisual:true});const w=dom.window;w.HTMLElement.prototype.scrollIntoView=function(){};w.scrollTo=()=>{};w.alert=m=>{throw Error(m)};if(saved)w.localStorage.setItem('xeno-tracker-v1',JSON.stringify(saved));w.QUEST_AUDIT=data;w.eval(fs.readFileSync('heart-to-hearts.js','utf8'));w.eval(fs.readFileSync('availability.js','utf8'));w.eval(inline);return dom;}
+function boot(saved){let html=fs.readFileSync('index.html','utf8').replace(/<script src="[^"]+"><\/script>/g,'');let inline=html.match(/<script>([\s\S]*?)<\/script>/)[1];html=html.replace(/<script>[\s\S]*?<\/script>/,'');const dom=new JSDOM(html,{url:'https://test.example/xeno-tracker/',runScripts:'outside-only',pretendToBeVisual:true});const w=dom.window;w.HTMLElement.prototype.scrollIntoView=function(){};w.scrollTo=()=>{};w.alert=m=>{throw Error(m)};if(saved)w.localStorage.setItem('xeno-tracker-v1',JSON.stringify(saved));w.eval(fs.readFileSync('theme.js','utf8'));w.QUEST_AUDIT=data;w.eval(fs.readFileSync('heart-to-hearts.js','utf8'));w.eval(fs.readFileSync('availability.js','utf8'));w.eval(inline);return dom;}
 const saved=()=>({items:data.quests.slice(0,12).map((q,i)=>({id:q.id,area:q.area,name:q.name,done:i<3,details:[['Requirements',q.original.Requirements||'None']],custom:{keep:true}})),selected:'All objectives',category:'Quests',availability:'all',history:[{id:data.quests[0].id,previous:false}],customTop:{keep:true},scroll:20});
 test('v1 load/save preserves IDs, progress, unknown fields, history and key',()=>{let original=saved(),dom=boot(original),w=dom.window;w.document.getElementById('chapter').value='9';w.document.getElementById('chapter').dispatchEvent(new w.Event('change'));let after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));assert.deepEqual(after.items,original.items);assert.deepEqual(after.customTop,original.customTop);assert.deepEqual(after.history,original.history);assert.equal(after.scroll,20);assert.equal(w.localStorage.length,1);dom.window.close()});
 test('title expansion does not complete; checkbox completion and persistent undo work',()=>{let dom=boot(saved()),w=dom.window,d=w.document;const before=JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length;d.querySelector('article summary').click();assert.equal(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length,before);let c=d.querySelector('article .checkzone input');c.checked=true;c.dispatchEvent(new w.Event('change'));assert.equal(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length,before+1);d.getElementById('historyUndo').click();assert.equal(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items.filter(x=>x.done).length,before);dom.window.close()});
@@ -41,7 +41,7 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.6'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.7'));
 });
 test('all 63 missing Heart-to-Heart affinity requirements display without rewriting imported progress',()=>{
  const hearts=require('../data/heart-to-hearts.json');assert.equal(hearts.entries.length,63);assert.equal(new Set(hearts.entries.map(x=>x.name)).size,63);
@@ -68,4 +68,14 @@ test('all Heart-to-Hearts provide verified location and answer help, closed unti
  assert.equal(nightCount,6);assert.deepEqual(hearts[0].answerOptions,[2,1]);
  cards[0].querySelector('details').open=true;cards[0].querySelector('.heart-answers summary').click();assert.equal(cards[0].querySelector('.heart-answers').open,true);assert.match(cards[0].querySelector('.heart-answers li').textContent,/Bottom option \(2\)/);
  d.getElementById('chapter').dispatchEvent(new w.Event('change'));assert.deepEqual(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items,source.items);dom.window.close();
+});
+test('theme switches instantly and survives other saves and reopening without changing progress',()=>{
+ const source=saved(),dom=boot(source),w=dom.window,d=w.document;assert.equal(d.documentElement.dataset.theme,'system');
+ const select=d.getElementById('theme');select.value='dark';select.dispatchEvent(new w.Event('change'));assert.equal(d.documentElement.dataset.theme,'dark');assert.equal(d.querySelector('meta[name="theme-color"]').content,'#15161a');
+ d.getElementById('chapter').dispatchEvent(new w.Event('change'));const after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));assert.equal(after.theme,'dark');assert.deepEqual(after.items,source.items);assert.deepEqual(after.customTop,source.customTop);dom.window.close();
+ const reopened=boot(after);assert.equal(reopened.window.document.getElementById('theme').value,'dark');const light=reopened.window.document.getElementById('theme');light.value='light';light.dispatchEvent(new reopened.window.Event('change'));assert.equal(reopened.window.document.documentElement.dataset.theme,'light');assert.equal(reopened.window.document.querySelector('meta[name="theme-color"]').content,'#f5f5f7');reopened.window.close();
+});
+test('theme works before import without inventing checklist progress and is cached offline',()=>{
+ const dom=boot(),w=dom.window,d=w.document;d.getElementById('theme').value='dark';d.getElementById('theme').dispatchEvent(new w.Event('change'));assert.deepEqual(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')),{theme:'dark'});assert.equal(d.getElementById('setup').hidden,false);dom.window.close();
+ assert.ok(fs.readFileSync('sw.js','utf8').includes('./theme.js?v=5.7'));
 });

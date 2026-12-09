@@ -79,3 +79,7 @@ Six night-only requirements were independently matched between RPG Site and each
 For all 63 conversations, RPG Site's two recommended choices were matched to individual dialogue branches on Xeno Series Wiki. Each choice was converted to 1 (top) or 2 (bottom), and the second choice was checked to belong to the branch selected by the first. Published data includes numeric recommendations, source URLs, factual location names and concise navigation notes; it omits dialogue scripts and answer text. The recommendation assumes the source's standard conversation and first choice. If the in-game prompt differs, the linked dialogue reference should be checked.
 
 Answer help is collapsed by default and is not included in compact summaries. It opens only on request; completing or pinning an entry does not reveal it. Existing imported values, completion flags, IDs, source metadata and custom fields are not rewritten.
+
+## Version 5.7 appearance preference
+
+A header selector supports System, Light and Dark. Explicit modes override device appearance; System responds to appearance changes. Theme is stored alongside the existing `xeno-tracker-v1` data and included in exports, without rewriting imported items. The theme helper loads before styles and is cached for offline use. It also works before importing a checklist.

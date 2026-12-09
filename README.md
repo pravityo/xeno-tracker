@@ -2,6 +2,8 @@
 
 A mobile checklist using the original imported spreadsheet and local device progress.
 
+Version 5.7 adds a header theme selector: System, Light and Dark. The preference is remembered on this device, works before import, and is included in progress backups.
+
 Version 5.6 adds Heart-to-Heart landmark guidance, verified night-only labels and optional answer help. Reveal recommended answers shows top/bottom option numbers; dialogue text is not reproduced. All existing imported progress remains compatible.
 
 Version 5.5 displays required relationship affinity beneath every Heart-to-Heart title. Missing import values are supplemented from a source-linked table without changing saved checklist items.
