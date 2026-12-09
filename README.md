@@ -2,6 +2,8 @@
 
 A mobile checklist using the original imported spreadsheet and local device progress.
 
+Version 5.6 adds Heart-to-Heart landmark guidance, verified night-only labels and optional answer help. Reveal recommended answers shows top/bottom option numbers; dialogue text is not reproduced. All existing imported progress remains compatible.
+
 Version 5.5 displays required relationship affinity beneath every Heart-to-Heart title. Missing import values are supplemented from a source-linked table without changing saved checklist items.
 
 Version 5.4 simplifies quest cards: the giver appears beneath the title, original quest details come first, and tracking tools stay below. **Update story progress** is one searchable event list. Chapter bookmarks and availability filters are under **More filters**. The in-app guide describes the current controls.

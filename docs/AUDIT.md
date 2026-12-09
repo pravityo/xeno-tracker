@@ -69,3 +69,13 @@ All 63 original Heart-to-Hearts rows have no readable text value in column E (Af
 The source-linked `data/heart-to-hearts.json` supplements missing requirements, matched against the original title and character pair. Every one of the 63 titles and character pairs matched [RPG Site's Heart-to-Heart guide](https://www.rpgsite.net/feature/9773-xenoblade-chronicles-definitive-edition-heart-to-heart-locations-answers-guide). Only affinity labels are copied from that guide; dialogue answers and story details are omitted. Original Sheet completion flags are not included in the published supplemental data.
 
 Required affinity appears in the closed card and at the beginning of expanded details. It means the relationship between the participating characters, not area reputation; original story prerequisites still apply. Explicit imported affinity fields take precedence. A missing title or conflicting character pair remains Unknown rather than being matched by area. The sidecar works with existing saves, so no replacement import is necessary. Imported IDs, completion, custom fields and original details remain unchanged.
+
+## Heart-to-Heart location, time and answer help — version 5.6
+
+All 63 entries include landmark references from their individual Xeno Series Wiki pages. Compact navigation notes supplement 27 entries using RPG Site's directions; the original imported Location and Prerequisites fields are retained separately. Some sources use different nearby landmark names; supplemental notes preserve that distinction.
+
+Six night-only requirements were independently matched between RPG Site and each page's Restrictions field. For other entries the UI says no time restriction is listed, rather than treating missing guide information as a verified anytime unlock. No hours or story unlocks are inferred.
+
+For all 63 conversations, RPG Site's two recommended choices were matched to individual dialogue branches on Xeno Series Wiki. Each choice was converted to 1 (top) or 2 (bottom), and the second choice was checked to belong to the branch selected by the first. Published data includes numeric recommendations, source URLs, factual location names and concise navigation notes; it omits dialogue scripts and answer text. The recommendation assumes the source's standard conversation and first choice. If the in-game prompt differs, the linked dialogue reference should be checked.
+
+Answer help is collapsed by default and is not included in compact summaries. It opens only on request; completing or pinning an entry does not reveal it. Existing imported values, completion flags, IDs, source metadata and custom fields are not rewritten.

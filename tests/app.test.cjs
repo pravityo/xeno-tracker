@@ -41,7 +41,7 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.5'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.6'));
 });
 test('all 63 missing Heart-to-Heart affinity requirements display without rewriting imported progress',()=>{
  const hearts=require('../data/heart-to-hearts.json');assert.equal(hearts.entries.length,63);assert.equal(new Set(hearts.entries.map(x=>x.name)).size,63);
@@ -56,4 +56,16 @@ test('explicit imported affinity wins and unmatched heart-to-hearts stay unknown
 });
 test('Heart-to-Heart supplemental data is included in the offline cache',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');const url=html.match(/src="(heart-to-hearts\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));
+});
+test('all Heart-to-Hearts provide verified location and answer help, closed until requested',()=>{
+ const hearts=require('../data/heart-to-hearts.json').entries,source=saved();source.category='Heart-to-Hearts';source.items=hearts.map((e,i)=>({id:'hearts-'+i,area:'Heart-to-Hearts',name:e.name,done:false,details:[['Characters',e.characters],['Location','Original location'],['Prerequisites','Original prerequisite']]}));
+ const dom=boot(source),w=dom.window,d=w.document,cards=[...d.querySelectorAll('article')];let nightCount=0;
+ for(const [i,card] of cards.entries()){
+  const e=hearts[i];assert.ok(e.locationHint);assert.equal(e.answerStatus,'verified');assert.equal(e.answerOptions.length,2);assert.ok(e.answerOptions.every(x=>x===1||x===2));
+  assert.equal(card.querySelector('.heart-location-field p').textContent,e.locationHint);const help=card.querySelector('.heart-answers');assert.equal(help.open,false);assert.equal(card.querySelector('summary .heart-answers'),null);assert.equal(help.querySelectorAll('ol li').length,2);
+  if(e.timeOfDay==='Night'){nightCount++;assert.equal(card.querySelector('.heart-time').textContent,'Night only')}else assert.equal(card.querySelector('.heart-time'),null);
+ }
+ assert.equal(nightCount,6);assert.deepEqual(hearts[0].answerOptions,[2,1]);
+ cards[0].querySelector('details').open=true;cards[0].querySelector('.heart-answers summary').click();assert.equal(cards[0].querySelector('.heart-answers').open,true);assert.match(cards[0].querySelector('.heart-answers li').textContent,/Bottom option \(2\)/);
+ d.getElementById('chapter').dispatchEvent(new w.Event('change'));assert.deepEqual(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')).items,source.items);dom.window.close();
 });
