@@ -2,6 +2,8 @@
 
 A mobile checklist using the original imported spreadsheet and local device progress.
 
+Version 5.5 displays required relationship affinity beneath every Heart-to-Heart title. Missing import values are supplemented from a source-linked table without changing saved checklist items.
+
 Version 5.4 simplifies quest cards: the giver appears beneath the title, original quest details come first, and tracking tools stay below. **Update story progress** is one searchable event list. Chapter bookmarks and availability filters are under **More filters**. The in-app guide describes the current controls.
 
 Use **Before moving on** for cutoff review, **Newly available** for return visits, and prerequisite links to open blocking quests. Chapter is a bookmark; it does not determine availability. Unknown timing remains explicit.

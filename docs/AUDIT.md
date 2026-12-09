@@ -61,3 +61,11 @@ The three-question editor is replaced by one searchable **Update story progress*
 Quest givers are read from imported fields and shown in the closed quest summary. Expanded cards put original giver, time/location, requirements and objectives before tracking actions, prerequisite links and source evidence. Unknown original fields remain present. Sorting is display-only; imported item details are never rewritten. Routine setup status is removed from summaries while expiry, conflict, alternative and user-confirmed availability notices remain.
 
 Chapter and availability controls move into More filters; active optional filters are labeled. Manual missed/exclusion controls are under More actions. Immediate prerequisites are displayed with plain status labels; deeper chains open separately. No quest timing or completion data changes in this release.
+
+## Heart-to-Heart affinity repair — 9 December 2026
+
+All 63 original Heart-to-Hearts rows have no readable text value in column E (Affinity), as checked using native Sheet cell values, formatting and notes. The existing text-based import skips those empty values. No relationship level was inferred from row color, location, completion state or chapter.
+
+The source-linked `data/heart-to-hearts.json` supplements missing requirements, matched against the original title and character pair. Every one of the 63 titles and character pairs matched [RPG Site's Heart-to-Heart guide](https://www.rpgsite.net/feature/9773-xenoblade-chronicles-definitive-edition-heart-to-heart-locations-answers-guide). Only affinity labels are copied from that guide; dialogue answers and story details are omitted. Original Sheet completion flags are not included in the published supplemental data.
+
+Required affinity appears in the closed card and at the beginning of expanded details. It means the relationship between the participating characters, not area reputation; original story prerequisites still apply. Explicit imported affinity fields take precedence. A missing title or conflicting character pair remains Unknown rather than being matched by area. The sidecar works with existing saves, so no replacement import is necessary. Imported IDs, completion, custom fields and original details remain unchanged.
