@@ -41,7 +41,7 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.7'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.8'));
 });
 test('all 63 missing Heart-to-Heart affinity requirements display without rewriting imported progress',()=>{
  const hearts=require('../data/heart-to-hearts.json');assert.equal(hearts.entries.length,63);assert.equal(new Set(hearts.entries.map(x=>x.name)).size,63);
@@ -78,4 +78,33 @@ test('theme switches instantly and survives other saves and reopening without ch
 test('theme works before import without inventing checklist progress and is cached offline',()=>{
  const dom=boot(),w=dom.window,d=w.document;d.getElementById('theme').value='dark';d.getElementById('theme').dispatchEvent(new w.Event('change'));assert.deepEqual(JSON.parse(w.localStorage.getItem('xeno-tracker-v1')),{theme:'dark'});assert.equal(d.getElementById('setup').hidden,false);dom.window.close();
  assert.ok(fs.readFileSync('sw.js','utf8').includes('./theme.js?v=5.7'));
+});
+
+test('Next Up combines cross-area reviews with local hearts and updates on completion',()=>{
+ const state=saved();
+ const quest=data.quests.find(q=>q.id==='Colony 9:6');
+ const prior=data.quests.find(q=>q.id===quest.unlock.completedQuests[0]);
+ const item=(q,extra={})=>({id:q.id,name:q.name,area:q.area,details:[],done:false,...extra});
+ state.items=[
+  item(prior,{done:true}),item(quest),
+  item({id:'heart',area:'Heart-to-Hearts',name:'Sunrise in the Park'}),
+  item({id:'pin',area:'Elsewhere',name:'Pinned task'},{pinned:true}),
+  item({id:'deadline',area:'Elsewhere',name:'Timed task'},{timed:true}),
+  item({id:'skip',area:'Elsewhere',name:'Excluded'},{status:'missed',pinned:true})
+ ];
+ state.history=[{id:prior.id,previous:false}];
+ state.auditState={reached:{[quest.unlock.milestone]:true}};
+ state.selected='Colony 9';
+ const dom=boot(state),doc=dom.window.document;
+ [...doc.querySelectorAll('#category button')].find(b=>b.textContent==='Next Up').click();
+ const list=doc.getElementById('list');
+ assert.match(list.textContent,/Prerequisite recently completed/);
+ assert.match(list.textContent,/Deadline unverified/);
+ assert.match(list.textContent,/Sunrise in the Park/);
+ assert.equal(list.querySelectorAll('article').length,4);
+ list.querySelector('[data-item="pin"] input').click();
+ assert.doesNotMatch(list.textContent,/Pinned task/);
+ doc.getElementById('undo').click();
+ assert.match(list.textContent,/Pinned task/);
+ dom.window.close();
 });
