@@ -41,7 +41,7 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.9'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.9.1'));
 });
 test('all 63 missing Heart-to-Heart affinity requirements display without rewriting imported progress',()=>{
  const hearts=require('../data/heart-to-hearts.json');assert.equal(hearts.entries.length,63);assert.equal(new Set(hearts.entries.map(x=>x.name)).size,63);
@@ -109,7 +109,7 @@ test('Next Up combines cross-area reviews with local hearts and updates on compl
  dom.window.close();
 });
 
-test('NPC Finder searches across completed quests and named NPCs and restores the query',()=>{
+test('NPC Finder shows names and toggles schedules without listing quests',()=>{
  const state=saved();
  state.items=[
   {id:'npc',area:'All Named NPCs',name:'Désirée',done:true,details:[['Location','Town Square']]},
@@ -127,11 +127,17 @@ test('NPC Finder searches across completed quests and named NPCs and restores th
   assert.match(list.textContent,/Désirée/);
   assert.match(list.textContent,/Market/);
  }
- list.querySelector('button').click();
- assert.ok(list.querySelector('[data-item="job"] details').open);
- doc.getElementById('backToQuest').click();
- assert.equal(search.value,'errand');
- assert.match(list.textContent,/Completed/);
+ const card=list.querySelector('details');
+ const name=card.querySelector('summary');
+ assert.equal(name.textContent,'Désirée');
+ assert.equal(card.open,false);
+ name.click();
+ assert.equal(card.open,true);
+ assert.match(card.textContent,/Market 06:00 to 15:00/);
+ assert.doesNotMatch(card.textContent,/Synthetic errand|Quests given|Completed/);
+ assert.equal(card.querySelector('button'),null);
+ name.click();
+ assert.equal(card.open,false);
  assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('xeno-tracker-v1')).items,state.items);
  dom.window.close();
 });

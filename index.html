@@ -4,11 +4,10 @@ body{overflow-x:hidden}main,header,#app,#controls,#list{min-width:0;width:100%;m
 #list .next-more{width:100%;margin-top:6px;color:var(--red)}
 #nextHint{font-size:13px;color:var(--muted);margin:8px 0}
 #controls.finder #area,#controls.finder #search + .row,#controls.finder #moreFilters{display:none}
-.npc-result{padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.npc-result p{margin:4px 0;font-size:13px;line-height:1.45}
-.npc-result summary{font-size:13px;color:var(--red);padding:6px 0;cursor:pointer}
-.npc-result button{display:block;width:100%;text-align:left;margin:5px 0;white-space:normal}
-</style><header><h1>XENOBLADE</h1><p>v5.9</p><select id="theme" aria-label="Color theme"><option value="system">System theme</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select><button id="historyUndo" disabled aria-label="Undo last checklist change">↶ Undo</button></header><main><details id="userGuide">
+.npc-result{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.npc-result summary{font-size:15px;font-weight:600;padding:12px;cursor:pointer}
+.npc-result p{margin:0;padding:0 12px 10px;font-size:13px;line-height:1.45}
+</style><header><h1>XENOBLADE</h1><p>v5.9.1</p><select id="theme" aria-label="Color theme"><option value="system">System theme</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select><button id="historyUndo" disabled aria-label="Undo last checklist change">↶ Undo</button></header><main><details id="userGuide">
 <summary>Guide · how to use this checklist</summary>
 <p>Use the theme selector in the header to choose Light mode, Dark mode or System theme. Your choice is remembered on this device.</p><p>Use this as a companion to your game: record what you finish, check what needs a return visit, and review deadlines before advancing. The tracker cannot read your game save.</p>
 <details open><summary>A useful routine while playing</summary>
@@ -32,7 +31,7 @@ body{overflow-x:hidden}main,header,#app,#controls,#list{min-width:0;width:100%;m
 <dt>Collectopaedia</dt><dd>Collection entries from the original area's collection tabs.</dd>
 <dt>Heart-to-Hearts</dt><dd>The imported conversation checklist. Required affinity appears beneath each title. It is the relationship between the two listed characters, not area reputation. Requirements missing from the import are supplemented from the linked guide; original story prerequisites still apply. Night-only labels appear where verified. Open a card for location help; recommended answer numbers stay hidden behind Reveal recommended answers. Follow the numbers in order: 1 is top, 2 is bottom. A different first choice can change the second prompt.</dd>
 <dt>Colony 6</dt><dd>The immigrant and reconstruction checklists. Quests given in Colony 6 are in Quests instead.</dd>
-<dt>NPC Finder</dt><dd>Search names, areas, landmarks, hours or quest titles. Accents are optional. Locations and hours come from checklist entries and quest giver details. Expand Quests given to open a quest, including completed ones.</dd>
+<dt>NPC Finder</dt><dd>Search names, areas, landmarks, hours or quest titles. Accents are optional. Locations and hours come from checklist entries and quest giver details. Tap a name to show or hide its location and hours.</dd>
 <dt>NPCs</dt><dd>The imported All Named NPCs checklist.</dd>
 <dt>Achievements</dt><dd>The imported achievement checklist.</dd>
 <dt>All</dt><dd>Every imported content type together. Search and filters still affect what is shown.</dd>
@@ -139,7 +138,6 @@ function scope(x){if(category==='Next Up')return kind(x.area)==='Quests';return 
 $('controls').classList.toggle('finder',finder);
 $('search').placeholder=finder?'Search NPC, location, time or quest…':'Search objectives…';
 $('search').setAttribute('aria-label',$('search').placeholder);
-$('backToQuest').textContent=returnViews.at(-1)?.category==='NPC Finder'?'← Back to NPC Finder':'← Back to quest';
 if(finder){
  $('nextHint').hidden=true;
  return renderFinder(q);
@@ -170,7 +168,7 @@ function npcDirectory(){
  const people=new Map();
  function person(name){
   const key=QuestAvailability.normalize(name);
-  if(!people.has(key))people.set(key,{name,facts:new Set(),quests:[]});
+  if(!people.has(key))people.set(key,{name,facts:new Set(),questNames:[]});
   return people.get(key);
  }
  for(const item of items){
@@ -188,7 +186,7 @@ function npcDirectory(){
   const entry=person(name);
   const location=npcFacts(item)||original?.['Time and Location'];
   entry.facts.add([item.area,location].filter(Boolean).join(' · '));
-  entry.quests.push(item);
+  entry.questNames.push(item.name);
  }
  return [...people.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
@@ -199,25 +197,15 @@ function renderFinder(query){
  list.replaceChildren();
  let count=0;
  for(const person of npcDirectory()){
-  const fields=[person.name,...person.facts,...person.quests.map(q=>q.name)].map(normalize);
+  const fields=[person.name,...person.facts,...person.questNames].map(normalize);
   if(!words.every(word=>fields.some(field=>field.includes(word))))continue;
   count++;
-  const card=node('div');
+  const card=node('details');
   card.className='npc-result';
-  card.append(node('strong',person.name));
+  card.ontoggle=()=>{if(card.isConnected)syncCollapse()};
+  card.append(node('summary',person.name));
   for(const fact of person.facts)card.append(node('p',fact));
   if(!person.facts.size)card.append(node('p','Location and hours unknown'));
-  if(person.quests.length){
-   const links=node('details');
-   links.append(node('summary','Quests given · '+person.quests.length));
-   links.ontoggle=syncCollapse;
-   for(const quest of person.quests){
-    const button=node('button',quest.name+(quest.done?' · Completed':''));
-    button.onclick=()=>goToQuest(quest);
-    links.append(button);
-   }
-   card.append(links);
-  }
   list.append(card);
  }
  $('shown').textContent=count===1?'1 NPC':count+' NPCs';
