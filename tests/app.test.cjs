@@ -41,7 +41,7 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.8'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.9'));
 });
 test('all 63 missing Heart-to-Heart affinity requirements display without rewriting imported progress',()=>{
  const hearts=require('../data/heart-to-hearts.json');assert.equal(hearts.entries.length,63);assert.equal(new Set(hearts.entries.map(x=>x.name)).size,63);
@@ -106,5 +106,32 @@ test('Next Up combines cross-area reviews with local hearts and updates on compl
  assert.doesNotMatch(list.textContent,/Pinned task/);
  doc.getElementById('undo').click();
  assert.match(list.textContent,/Pinned task/);
+ dom.window.close();
+});
+
+test('NPC Finder searches across completed quests and named NPCs and restores the query',()=>{
+ const state=saved();
+ state.items=[
+  {id:'npc',area:'All Named NPCs',name:'Désirée',done:true,details:[['Location','Town Square']]},
+  {id:'job',area:'Colony 9',name:'Synthetic errand',done:true,details:[['Quest Giver','Desiree'],['Time and Location','Market 06:00 to 15:00']]},
+  {id:'other',area:'All Named NPCs',name:'Other',done:false,details:[]}
+ ];
+ const dom=boot(state),doc=dom.window.document;
+ const list=doc.getElementById('list'),search=doc.getElementById('search');
+ [...doc.querySelectorAll('#category button')].find(b=>b.textContent==='NPC Finder').click();
+ assert.equal(list.children.length,2);
+ for(const query of ['desiree','town square','colony 06:00','errand']){
+  search.value=query;
+  search.dispatchEvent(new dom.window.Event('input'));
+  assert.equal(list.children.length,1);
+  assert.match(list.textContent,/Désirée/);
+  assert.match(list.textContent,/Market/);
+ }
+ list.querySelector('button').click();
+ assert.ok(list.querySelector('[data-item="job"] details').open);
+ doc.getElementById('backToQuest').click();
+ assert.equal(search.value,'errand');
+ assert.match(list.textContent,/Completed/);
+ assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('xeno-tracker-v1')).items,state.items);
  dom.window.close();
 });
