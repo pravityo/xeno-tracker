@@ -41,7 +41,7 @@ test('prerequisite jump opens exact quest and back restores filters without chan
 });
 test('new engine URL bypasses an older worker cache and is included offline',()=>{
  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
- const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.9.1'));
+ const url=html.match(/src="(availability\.js\?[^"]+)"/)[1];assert.ok(worker.includes("'./"+url+"'"));assert.ok(worker.includes('xeno-v5.10'));
 });
 test('all 63 missing Heart-to-Heart affinity requirements display without rewriting imported progress',()=>{
  const hearts=require('../data/heart-to-hearts.json');assert.equal(hearts.entries.length,63);assert.equal(new Set(hearts.entries.map(x=>x.name)).size,63);
@@ -140,4 +140,28 @@ test('NPC Finder shows names and toggles schedules without listing quests',()=>{
  assert.equal(card.open,false);
  assert.deepEqual(JSON.parse(dom.window.localStorage.getItem('xeno-tracker-v1')).items,state.items);
  dom.window.close();
+});
+
+test('mobile navigation and filter chips leave progress intact',()=>{
+ const original=saved();
+ original.items[4].pinned=true;
+ const {window:w}=boot(original);
+ const d=w.document;
+ const click=selector=>d.querySelector(selector).click();
+ click('#filterToggle');
+ assert.equal(d.querySelector('#moreFilters').hidden,false);
+ click('#timed');
+ click('#chips [aria-label="Remove Timed only"]');
+ assert.equal(d.querySelector('#timed').checked,false);
+ click('[data-view="Pinned"]');
+ assert.equal(d.querySelector('#viewTitle').textContent,'Pinned');
+ assert.equal(d.querySelector('article').dataset.item,original.items[4].id);
+ click('[data-view="NPC Finder"]');
+ click('[data-view="Quests"]');
+ click('#story');
+ assert.equal(d.querySelector('#milestonePanel').open,true);
+ assert.equal(d.querySelector('#milestonePanel details').open,false);
+ const after=JSON.parse(w.localStorage.getItem('xeno-tracker-v1'));
+ for(const field of ['items','history','customTop'])assert.deepEqual(after[field],original[field]);
+ w.close();
 });
